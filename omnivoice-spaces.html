@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniVoice - HuggingFace Spaces 集成版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .main-content {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .space-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .space-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .space-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .space-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        iframe {
+            width: 100%;
+            height: 700px;
+            border: none;
+        }
+
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .info-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card p {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list .icon {
+            font-size: 1.2rem;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .quick-link:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .quick-link .icon {
+            font-size: 1.3rem;
+        }
+
+        .tech-specs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .spec-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .spec-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .lang-tag {
+            background: #f0f0f0;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-align: center;
+            color: #555;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .loading-message .spinner {
+            font-size: 3rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎙️ OmniVoice - 在线体验</h1>
+            <p>直接使用 HuggingFace Spaces 体验 OmniVoice 语音克隆功能</p>
+        </header>
+
+        <div class="main-content">
+            <div class="space-container">
+                <div class="space-header">
+                    <h2>🤗 OmniVoice on HuggingFace Spaces</h2>
+                    <span class="space-badge">实时运行中</span>
+                </div>
+                <iframe
+                    id="spaceFrame"
+                    src="https://huggingface.co/spaces/k2-fsa/OmniVoice"
+                    title="OmniVoice Demo"
+                    allow="accelerometer; camera; microphone"
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                    loading="lazy"
+                >
+                </iframe>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-card">
+                    <h3>📊 模型参数</h3>
+                    <div class="tech-specs">
+                        <div class="spec-item">
+                            <div class="spec-value">0.8B</div>
+                            <div class="spec-label">参数量</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-value">600+</div>
+                            <div class="spec-label">支持语言</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-value">40x</div>
+                            <div class="spec-label">实时推理</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-value">0样本</div>
+                            <div class="spec-label">语音克隆</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>✨ 功能特性</h3>
+                    <ul class="feature-list">
+                        <li><span class="icon">🎤</span> 语音克隆 - 从参考音频克隆声音</li>
+                        <li><span class="icon">🎨</span> 语音设计 - 创建自定义声音</li>
+                        <li><span class="icon">🌐</span> 多语言 - 支持600+语言</li>
+                        <li><span class="icon">⚡</span> 快速推理 - 实时生成</li>
+                        <li><span class="icon">🔊</span> 高质量 - 自然流畅的语音</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>🌍 支持语言示例</h3>
+                    <div class="language-grid">
+                        <span class="lang-tag">中文</span>
+                        <span class="lang-tag">English</span>
+                        <span class="lang-tag">日本語</span>
+                        <span class="lang-tag">한국어</span>
+                        <span class="lang-tag">Français</span>
+                        <span class="lang-tag">Deutsch</span>
+                        <span class="lang-tag">Español</span>
+                        <span class="lang-tag">Русский</span>
+                        <span class="lang-tag">العربية</span>
+                        <span class="lang-tag">हिन्दी</span>
+                        <span class="lang-tag">Português</span>
+                        <span class="lang-tag">+590 更多</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>🔗 快速链接</h3>
+                    <div class="quick-links">
+                        <a href="https://github.com/k2-fsa/OmniVoice" target="_blank" class="quick-link">
+                            <span class="icon">📦</span>
+                            <span>GitHub 仓库</span>
+                        </a>
+                        <a href="https://huggingface.co/k2-fsa/OmniVoice" target="_blank" class="quick-link">
+                            <span class="icon">🤗</span>
+                            <span>HuggingFace 模型</span>
+                        </a>
+                        <a href="https://arxiv.org/abs/2604.00688" target="_blank" class="quick-link">
+                            <span class="icon">📄</span>
+                            <span>论文</span>
+                        </a>
+                        <a href="https://huggingface.co/settings/tokens" target="_blank" class="quick-link">
+                            <span class="icon">🔑</span>
+                            <span>获取 API Token</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>
+                OmniVoice Space Integration | 基于 <a href="https://github.com/k2-fsa/OmniVoice" target="_blank">k2-fsa/OmniVoice</a><br>
+                <small>本页面使用 iframe 嵌入 HuggingFace Spaces | <a href="omnivoice.html">本地API版本</a></small>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // 监听iframe加载状态
+        const iframe = document.getElementById('spaceFrame');
+        iframe.addEventListener('load', function() {
+            console.log('OmniVoice Space 已加载');
+        });
+
+        iframe.addEventListener('error', function() {
+            console.log('加载失败，尝试直接访问');
+        });
+    </script>
+</body>
+</html>
